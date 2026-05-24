@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meter Reading Logger</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      color: #f8fafc;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 480px;
+      margin-bottom: 1rem;
+    }
+
+    .drop-zone {
+      border: 2px dashed #475569;
+      border-radius: 0.75rem;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      position: relative;
+    }
+
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: #6366f1;
+      background: #1e1b4b22;
+    }
+
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .drop-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .drop-text {
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    .drop-text strong { color: #c7d2fe; }
+
+    #preview-container {
+      display: none;
+      margin-top: 1rem;
+      text-align: center;
+    }
+
+    #preview-container img {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 0.5rem;
+      border: 1px solid #334155;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    button {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: 0.5rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    #submit-btn {
+      background: #6366f1;
+      color: #fff;
+    }
+
+    #submit-btn:hover:not(:disabled) { background: #4f46e5; }
+
+    #clear-btn {
+      background: #334155;
+      color: #94a3b8;
+    }
+
+    #clear-btn:hover:not(:disabled) { background: #475569; }
+
+    /* Camera section */
+    .divider {
+      text-align: center;
+      color: #475569;
+      font-size: 0.85rem;
+      margin: 1rem 0;
+      position: relative;
+    }
+
+    .divider::before, .divider::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 42%;
+      height: 1px;
+      background: #334155;
+    }
+
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+
+    #camera-btn {
+      width: 100%;
+      background: #0f766e;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+
+    #camera-btn:hover:not(:disabled) { background: #0d9488; }
+
+    #camera-container {
+      display: none;
+      margin-top: 0.75rem;
+    }
+
+    #camera-video {
+      width: 100%;
+      border-radius: 0.5rem;
+      border: 1px solid #334155;
+    }
+
+    #snap-btn {
+      width: 100%;
+      background: #0284c7;
+      color: #fff;
+      margin-top: 0.5rem;
+    }
+
+    #snap-btn:hover:not(:disabled) { background: #0369a1; }
+
+    /* Result */
+    #result {
+      display: none;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    #result.success { border-color: #22c55e; }
+    #result.error { border-color: #ef4444; }
+
+    .result-title {
+      font-weight: 700;
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+    }
+
+    .result-title.success { color: #4ade80; }
+    .result-title.error { color: #f87171; }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.4rem 1rem;
+    }
+
+    .data-label { color: #94a3b8; font-size: 0.875rem; }
+    .data-value { color: #f1f5f9; font-size: 0.875rem; font-weight: 500; }
+
+    .reading-highlight {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #818cf8;
+      text-align: center;
+      margin: 1rem 0 0.25rem;
+    }
+
+    .reading-type {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    #loading {
+      display: none;
+      text-align: center;
+      padding: 1rem;
+      color: #94a3b8;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid #334155;
+      border-top-color: #6366f1;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 0.5rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <h1>Meter Reading Logger</h1>
+  <p class="subtitle">Take a photo of your meter &rarr; auto-log to Google Sheets</p>
+
+  <div class="card">
+    <div class="drop-zone" id="drop-zone">
+      <input type="file" id="file-input" accept="image/*" capture="environment" />
+      <div class="drop-icon">📷</div>
+      <p class="drop-text"><strong>Click or tap to upload</strong><br>or drag &amp; drop an image</p>
+    </div>
+
+    <div id="preview-container">
+      <img id="preview-img" src="" alt="Preview" />
+    </div>
+
+    <div class="divider">or use camera</div>
+
+    <button id="camera-btn">Open Camera</button>
+
+    <div id="camera-container">
+      <video id="camera-video" autoplay playsinline></video>
+      <button id="snap-btn">Capture Photo</button>
+    </div>
+
+    <div class="btn-row">
+      <button id="submit-btn" disabled>Analyze &amp; Log</button>
+      <button id="clear-btn" disabled>Clear</button>
+    </div>
+  </div>
+
+  <div id="loading">
+    <div class="spinner"></div>
+    Analyzing image with AI...
+  </div>
+
+  <div id="result"></div>
+
+  <canvas id="canvas" style="display:none"></canvas>
+
+  <script>
+    const fileInput = document.getElementById("file-input");
+    const dropZone = document.getElementById("drop-zone");
+    const previewContainer = document.getElementById("preview-container");
+    const previewImg = document.getElementById("preview-img");
+    const submitBtn = document.getElementById("submit-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const cameraBtn = document.getElementById("camera-btn");
+    const cameraContainer = document.getElementById("camera-container");
+    const cameraVideo = document.getElementById("camera-video");
+    const snapBtn = document.getElementById("snap-btn");
+    const canvas = document.getElementById("canvas");
+    const loading = document.getElementById("loading");
+    const resultDiv = document.getElementById("result");
+
+    let selectedFile = null;
+    let cameraStream = null;
+
+    function setFile(file) {
+      selectedFile = file;
+      const url = URL.createObjectURL(file);
+      previewImg.src = url;
+      previewContainer.style.display = "block";
+      submitBtn.disabled = false;
+      clearBtn.disabled = false;
+      resultDiv.style.display = "none";
+    }
+
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files[0]) setFile(fileInput.files[0]);
+    });
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("drag-over");
+    });
+
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
+
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("drag-over");
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith("image/")) setFile(file);
+    });
+
+    cameraBtn.addEventListener("click", async () => {
+      if (cameraStream) {
+        stopCamera();
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" }
+        });
+        cameraVideo.srcObject = cameraStream;
+        cameraContainer.style.display = "block";
+        cameraBtn.textContent = "Close Camera";
+      } catch (err) {
+        alert("Could not access camera: " + err.message);
+      }
+    });
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      cameraContainer.style.display = "none";
+      cameraBtn.textContent = "Open Camera";
+    }
+
+    snapBtn.addEventListener("click", () => {
+      canvas.width = cameraVideo.videoWidth;
+      canvas.height = cameraVideo.videoHeight;
+      canvas.getContext("2d").drawImage(cameraVideo, 0, 0);
+      canvas.toBlob((blob) => {
+        const file = new File([blob], "capture.jpg", { type: "image/jpeg" });
+        setFile(file);
+        stopCamera();
+      }, "image/jpeg", 0.92);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      selectedFile = null;
+      previewImg.src = "";
+      previewContainer.style.display = "none";
+      submitBtn.disabled = true;
+      clearBtn.disabled = true;
+      resultDiv.style.display = "none";
+      fileInput.value = "";
+    });
+
+    submitBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+
+      submitBtn.disabled = true;
+      clearBtn.disabled = true;
+      loading.style.display = "block";
+      resultDiv.style.display = "none";
+
+      const formData = new FormData();
+      formData.append("image", selectedFile);
+
+      try {
+        const resp = await fetch("/upload", { method: "POST", body: formData });
+        const data = await resp.json();
+        showResult(data);
+      } catch (err) {
+        showResult({ error: "Network error: " + err.message });
+      } finally {
+        loading.style.display = "none";
+        submitBtn.disabled = false;
+        clearBtn.disabled = false;
+      }
+    });
+
+    function showResult(data) {
+      resultDiv.style.display = "block";
+
+      if (data.error) {
+        resultDiv.className = "error";
+        resultDiv.innerHTML = `
+          <div class="result-title error">Error</div>
+          <p style="color:#fca5a5;font-size:0.9rem">${data.error}</p>
+          ${data.extracted ? `<pre style="margin-top:1rem;font-size:0.75rem;color:#94a3b8;overflow:auto">${JSON.stringify(data.extracted, null, 2)}</pre>` : ""}
+        `;
+        return;
+      }
+
+      const ex = data.extracted || {};
+      const val = ex.value !== null && ex.value !== undefined ? ex.value : "—";
+      const unit = ex.unit || "";
+      const type = ex.reading_type || "Reading";
+
+      resultDiv.className = "success";
+      resultDiv.innerHTML = `
+        <div class="result-title success">Logged to Google Sheets</div>
+        <div class="reading-highlight">${val} <span style="font-size:1.25rem;font-weight:400">${unit}</span></div>
+        <div class="reading-type">${type}</div>
+        <div class="data-grid">
+          <span class="data-label">Meter Date</span>
+          <span class="data-value">${ex.meter_date || "—"}</span>
+          <span class="data-label">Meter Time</span>
+          <span class="data-value">${ex.meter_time || "—"}</span>
+          <span class="data-label">Notes</span>
+          <span class="data-value">${ex.notes || "—"}</span>
+          <span class="data-label">Logged At</span>
+          <span class="data-value">${data.row ? data.row[0] : "—"}</span>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
