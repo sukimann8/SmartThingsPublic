@@ -1,0 +1,4 @@
+yt-dlp>=2024.1.1
+anthropic>=0.25.0
+# Optional: only needed if the video has no auto-generated captions
+# openai-whisper>=20231117
