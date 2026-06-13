@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/fastingFragment">
+
+    <fragment
+        android:id="@+id/fastingFragment"
+        android:name="com.fasting.ketone.ui.FastingFragment"
+        android:label="@string/nav_fasting" />
+
+    <fragment
+        android:id="@+id/ketoneFragment"
+        android:name="com.fasting.ketone.ui.KetoneFragment"
+        android:label="@string/nav_ketone" />
+
+    <fragment
+        android:id="@+id/historyFragment"
+        android:name="com.fasting.ketone.ui.HistoryFragment"
+        android:label="@string/nav_history" />
+
+</navigation>

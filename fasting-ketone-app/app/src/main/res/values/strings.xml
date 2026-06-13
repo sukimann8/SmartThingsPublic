@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fasting &amp; Ketone Tracker</string>
+
+    <!-- Fasting -->
+    <string name="fasting_tracker">Fasting Tracker</string>
+    <string name="start_fast">Start Fast</string>
+    <string name="stop_fast">Stop Fast</string>
+    <string name="fasting_active">Fasting active</string>
+    <string name="not_fasting">Not fasting</string>
+    <string name="timer_zero">00:00:00</string>
+    <string name="hh_mm_ss">hh : mm : ss</string>
+    <string name="fast_duration">%1$dh %2$dm</string>
+    <string name="in_progress">In progress</string>
+    <string name="completed">Completed</string>
+    <string name="active">Active</string>
+
+    <!-- Ketone -->
+    <string name="ketone_log">Ketone Log</string>
+    <string name="latest_reading">LATEST READING</string>
+    <string name="log_new_reading">Log New Reading</string>
+    <string name="ketone_level_hint">Ketone level (mmol/L)</string>
+    <string name="note_optional">Note (optional)</string>
+    <string name="save_reading">Save Reading</string>
+    <string name="mmol_value">%.1f mmol/L</string>
+    <string name="invalid_ketone">Enter a value between 0 and 20</string>
+    <string name="reading_saved">Reading saved!</string>
+    <string name="ketone_zones">Ketone Zones</string>
+    <string name="zone_none">■ &lt; 0.5 mmol/L — No Ketosis</string>
+    <string name="zone_low">■ 0.5–1.5 mmol/L — Light Ketosis</string>
+    <string name="zone_optimal">■ 1.5–3.0 mmol/L — Optimal Ketosis</string>
+    <string name="zone_high">■ 3.0–5.0 mmol/L — High Ketosis</string>
+    <string name="zone_very_high">■ &gt; 5.0 mmol/L — Very High</string>
+
+    <!-- History -->
+    <string name="history">History</string>
+    <string name="fasting_history">Fasting History</string>
+    <string name="ketone_history">Ketone History</string>
+    <string name="no_fasts_yet">No fasts recorded yet.</string>
+    <string name="no_readings_yet">No ketone readings yet.</string>
+
+    <!-- Nav labels -->
+    <string name="nav_fasting">Fasting</string>
+    <string name="nav_ketone">Ketone</string>
+    <string name="nav_history">History</string>
+</resources>
